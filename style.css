@@ -84,12 +84,18 @@ html, body {
     transform: scale(1.03);
 }
 
-/* BARRA DI NAVIGAZIONE IN ALTO */
+/* ------------------------------------- */
+/* BARRA DI NAVIGAZIONE IN ALTO          */
+/* ------------------------------------- */
 .top-nav-bar {
     max-width: 900px;
     width: 95%;
     margin: 15px auto 0 auto;
-    text-align: left;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
 }
 
 .nav-button {
@@ -101,11 +107,20 @@ html, body {
     cursor: pointer;
     font-weight: bold;
     font-size: 0.95em;
-    transition: background-color 0.2s;
+    transition: background-color 0.2s, transform 0.2s;
 }
 
 .nav-button:hover {
     background-color: var(--c-risolto-sfondo);
+    transform: scale(1.02);
+}
+
+.nav-button.reset-btn {
+    background-color: #ef6c00;
+}
+
+.nav-button.reset-btn:hover {
+    background-color: var(--c-rosso-vivo);
 }
 
 /* ------------------------------------- */

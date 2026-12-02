@@ -1,0 +1,242 @@
+/* REGOLE UNIVERSALI PER LAYOUT E MOBILE */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html, body {
+    min-height: 100%;
+    background-color: #f4f6f8;
+    font-family: sans-serif;
+}
+
+/* VARIABILI COLORI */
+:root {
+    --c-sfondo: #004d40;           /* Verde Scuro (Pino) */
+    --c-bordo-oro: #FFD700;        /* Oro Pieno */
+    --c-rosso-vivo: #e53935;       /* Rosso per bottoni e chiusura */
+
+    --c-casella-chiusa: #b71c1c;    /* Rosso Bordeaux Attivo */
+    --c-casella-futura: #3e2723;    /* Marrone Scuro (Legno) */
+    --c-risolto-sfondo: #00897b;    /* Verde Scuro Risolto */
+    --c-bloccato-sfondo: #fdd835;   /* Giallo Senape (Warning) */
+    --c-bloccato-simbolo: #c62828;  /* Croce Rossa Scuro */
+    
+    --c-feedback-ok: #4CAF50;      /* Feedback verde OK */
+    --c-feedback-ko: #F44336;      /* Feedback rosso KO */
+}
+
+/* TITOLO NATALIZIO (DA CELLA B1) */
+#calendar-header-title {
+    font-family: 'Mountains of Christmas', cursive, sans-serif;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 700;
+    text-align: center;
+    color: var(--c-casella-chiusa);
+    text-shadow: 1px 1px 0px var(--c-bordo-oro), 2px 3px 6px rgba(0, 0, 0, 0.25);
+    max-width: 900px;
+    width: 95%;
+    margin: 15px auto;
+    line-height: 1.2;
+    letter-spacing: 1px;
+    display: none;
+}
+
+/* GRIGLIA CALENDARIO */
+.advent-container {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr)); 
+    gap: 10px;
+    padding: 20px;
+    background-color: var(--c-sfondo); 
+    border-radius: 8px;
+    max-width: 900px; 
+    width: 95%;
+    margin: 0 auto;
+    overflow: hidden; 
+}
+
+.advent-door {
+    aspect-ratio: 1 / 1; 
+    background-color: var(--c-casella-chiusa); 
+    color: white;
+    font-size: 2em;
+    font-weight: bold;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border: 3px solid var(--c-bordo-oro); 
+    cursor: pointer;
+    transition: transform 0.3s, background-color 0.3s;
+    border-radius: 5px;
+    box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.3);
+}
+
+.advent-door:hover {
+    transform: scale(1.05);
+}
+
+.advent-door.future {
+    opacity: 0.6;
+    cursor: default;
+    background-color: var(--c-casella-futura); 
+    transform: none;
+}
+
+.advent-door.done {
+    background-color: var(--c-risolto-sfondo); 
+    cursor: default;
+    transform: none;
+    font-size: 1.5em;
+    display: flex; 
+    padding: 0; 
+    align-items: stretch; 
+    justify-content: stretch; 
+}
+
+.advent-door.image-prize img,
+.advent-door.locked img {
+    max-width: 100%;
+    max-height: 100%;
+    width: 100%; 
+    height: 100%;
+    object-fit: cover; 
+    display: block; 
+    padding: 0;
+    margin: 0;
+}
+
+.advent-door.locked {
+    background-color: var(--c-bloccato-sfondo); 
+    color: var(--c-bloccato-simbolo); 
+    font-size: clamp(24px, 5vw, 50px);
+    cursor: default;
+    transform: none;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 0; 
+    overflow: hidden; 
+}
+
+.advent-door.locked .error-text {
+    font-size: 0.4em; 
+    text-align: center;
+    padding: 5px;
+}
+
+/* MODALE */
+#modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100vh;
+    background-color: rgba(0, 0, 0, 0.9);
+    display: none; 
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    overflow-y: auto; 
+}
+
+#modal-content {
+    background-color: white;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+    text-align: center;
+    max-width: 600px;
+    width: 90%;
+    color: #333;
+    position: relative;
+    font-size: 1.1em;
+    margin: 20px auto;
+}
+
+#modal-close {
+    position: absolute;
+    top: 10px;
+    right: 15px;
+    font-size: 2.5em;
+    cursor: pointer;
+    color: var(--c-rosso-vivo); 
+    line-height: 1;
+}
+
+.modal-question-text {
+    font-size: 1.4em;
+    font-weight: bold;
+    margin-bottom: 20px;
+    color: var(--c-sfondo); 
+}
+
+.modal-input {
+    width: 80%;
+    padding: 10px;
+    margin: 15px 0;
+    border: 2px solid #ccc;
+    border-radius: 5px;
+    text-align: center;
+    font-size: 1em;
+}
+
+.modal-button {
+    background-color: var(--c-rosso-vivo); 
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: background-color 0.2s;
+    font-size: 1.1em;
+}
+
+.modal-button:hover {
+    background-color: #c62828;
+}
+
+.feedback-modal-correct {
+    color: var(--c-feedback-ok); 
+    font-size: 1.6em;
+    font-weight: bold;
+}
+
+.feedback-modal-incorrect {
+    color: var(--c-feedback-ko); 
+    font-size: 1.6em;
+    font-weight: bold;
+}
+
+.feedback-modal-image {
+    max-width: 100%;
+    height: auto;
+    margin-top: 20px;
+    border-radius: 5px;
+}
+
+/* FOOTER TIMESTAMP */
+#timestamp-footer {
+    text-align: center;
+    margin-top: 15px;
+    padding: 5px;
+    font-size: 0.8em;
+    color: #666; 
+    font-family: monospace;
+}
+
+/* ADATTAMENTO MOBILE */
+@media (max-width: 600px) {
+    .advent-container {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        padding: 12px;
+        gap: 8px;
+    }
+    .advent-door {
+        font-size: 1.5em;
+    }
+}

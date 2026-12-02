@@ -1,7 +1,7 @@
 // *****************************************************************
 // *** INCOLLA QUI IL LINK CSV DELLA NUOVA PAGINA "INDICE"       ***
 // *****************************************************************
-const MASTER_INDEX_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRV5gjdpcicLSJUMk--Q9WBphpBA78XR4d3DOmqTuOM0s3lol7A-wXDpn3GkKnW6VBvsiDF8Of761nn/pub?gid=680623916&single=true&output=csv';
+const MASTER_INDEX_URL = 'INCOLLA_QUI_IL_LINK_CSV_DELLA_SCHEDA_INDICE';
 
 let CURRENT_DATA_URL = '';
 let CURRENT_CALENDAR_ID = '';
@@ -85,7 +85,7 @@ function formatImageUrl(url) {
 }
 
 // ------------------------------------------------------------------
-// GESTIONE MENU INIZIALE E SELEZIONE CALENDARIO
+// GESTIONE MENU INIZIALE, SELEZIONE E RESET SINGOLO CALENDARIO
 // ------------------------------------------------------------------
 
 function loadMasterIndex() {
@@ -140,6 +140,29 @@ function showMenu() {
     mainCalendarView.style.display = 'none';
     selectorScreen.style.display = 'block';
     adventData = [];
+}
+
+function resetCurrentCalendar() {
+    if (!CURRENT_CALENDAR_ID) return;
+
+    const conferma = confirm("Sei sicuro di voler azzerare tutte le risposte e i tentativi di QUESTO calendario? Potrai rifarlo da capo.");
+    
+    if (conferma) {
+        const keysToRemove = [];
+        
+        for (let i = 0; i < localStorage.length; i++) {
+            const key = localStorage.key(i);
+            if (key && key.startsWith(`${CURRENT_CALENDAR_ID}_`)) {
+                keysToRemove.push(key);
+            }
+        }
+        
+        keysToRemove.forEach(key => {
+            localStorage.removeItem(key);
+        });
+        
+        loadCalendar();
+    }
 }
 
 // ------------------------------------------------------------------

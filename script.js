@@ -1,7 +1,7 @@
 // *****************************************************************
 // *** INCOLLA QUI IL LINK CSV DELLA NUOVA PAGINA "INDICE"       ***
 // *****************************************************************
-const MASTER_INDEX_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRV5gjdpcicLSJUMk--Q9WBphpBA78XR4d3DOmqTuOM0s3lol7A-wXDpn3GkKnW6VBvsiDF8Of761nn/pubhtml?gid=680623916&single=true';
+const MASTER_INDEX_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRV5gjdpcicLSJUMk--Q9WBphpBA78XR4d3DOmqTuOM0s3lol7A-wXDpn3GkKnW6VBvsiDF8Of761nn/pub?gid=680623916&single=true&output=csv';
 
 let CURRENT_DATA_URL = '';
 let CURRENT_CALENDAR_ID = '';

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Calendario dell'Avvento</title>
+    <title>Calendari dell'Avvento</title>
     
     <!-- Font natalizio -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -29,16 +29,32 @@
 </head>
 <body>
 
-    <!-- Intestazione letta dinamicamente dalla cella B1 -->
-    <h1 id="calendar-header-title"></h1>
-
-    <!-- Griglia del calendario -->
-    <div id="advent-calendar" class="advent-container">
-        Caricamento del calendario...
+    <!-- SCHERMATA INIZIALE: SCELTA DEL CALENDARIO -->
+    <div id="calendar-selector-screen" class="selector-container">
+        <h1 class="selector-main-title">🎄 Scegli il tuo Calendario dell'Avvento 🎄</h1>
+        <p class="selector-subtitle">Seleziona un calendario dall'elenco per iniziare:</p>
+        <div id="calendar-list" class="calendar-buttons-grid">
+            Caricamento dei calendari disponibili...
+        </div>
     </div>
 
-    <!-- Footer con data e ora -->
-    <div id="timestamp-footer"></div>
+    <!-- SCHERMATA CALENDARIO (Nascosta all'avvio) -->
+    <div id="main-calendar-view" style="display: none;">
+        <div class="top-nav-bar">
+            <button id="back-to-menu-btn" class="nav-button" onclick="showMenu()">← Cambia Calendario</button>
+        </div>
+
+        <!-- Intestazione letta dinamicamente dalla cella B1 -->
+        <h1 id="calendar-header-title"></h1>
+
+        <!-- Griglia del calendario -->
+        <div id="advent-calendar" class="advent-container">
+            Caricamento del calendario...
+        </div>
+
+        <!-- Footer con data e ora -->
+        <div id="timestamp-footer"></div>
+    </div>
 
     <!-- Finestra modale per i quiz -->
     <div id="modal-overlay">
@@ -49,6 +65,10 @@
         </div>
     </div>
 
+    <!-- Logica JavaScript -->
+    <script src="script.js"></script>
+</body>
+</html>
     <!-- Logica JavaScript -->
     <script src="script.js"></script>
 </body>

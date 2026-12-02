@@ -1,7 +1,10 @@
 // *****************************************************************
-// *** MODIFICA QUI IL LINK DEL TUO FOGLIO GOOGLE (URL DATI CSV) ***
+// *** INCOLLA QUI IL LINK CSV DELLA NUOVA PAGINA "INDICE"       ***
 // *****************************************************************
-const DATA_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRo9ZeS6loicyVFU04pA29n5GxEeg3q7teyh2-Tsd4DUPzwjNyQsPE4OBwG7WF14rSdxbPeTn594i1D/pub?gid=1407462373&single=true&output=csv';
+const MASTER_INDEX_URL = 'INCOLLA_QUI_IL_LINK_CSV_DELLA_SCHEDA_INDICE';
+
+let CURRENT_DATA_URL = '';
+let CURRENT_CALENDAR_ID = '';
 
 function renderMath() {
     if (window.MathJax) {
@@ -22,6 +25,9 @@ function updateTimestamp() {
 updateTimestamp();
 setInterval(updateTimestamp, 1000);
 
+const selectorScreen = document.getElementById('calendar-selector-screen');
+const calendarListDiv = document.getElementById('calendar-list');
+const mainCalendarView = document.getElementById('main-calendar-view');
 const calendarDiv = document.getElementById('advent-calendar');
 const modalOverlay = document.getElementById('modal-overlay');
 const quizContainer = document.getElementById('quiz-container');
@@ -79,16 +85,74 @@ function formatImageUrl(url) {
 }
 
 // ------------------------------------------------------------------
-// GESTIONE TENTATIVI E QUIZ
+// GESTIONE MENU INIZIALE E SELEZIONE CALENDARIO
+// ------------------------------------------------------------------
+
+function loadMasterIndex() {
+    if (!MASTER_INDEX_URL || MASTER_INDEX_URL.includes('INCOLLA_QUI')) {
+        calendarListDiv.innerHTML = '<p style="color: #fdd835;">Configura MASTER_INDEX_URL in script.js con il link CSV del foglio Indice.</p>';
+        return;
+    }
+
+    fetch(MASTER_INDEX_URL)
+        .then(r => r.text())
+        .then(csvData => {
+            const rows = csvData.trim().split(/\r?\n/);
+            calendarListDiv.innerHTML = '';
+            let count = 0;
+
+            for (let i = 1; i < rows.length; i++) {
+                if (!rows[i].trim()) continue;
+                const cols = parseCSVRow(rows[i]);
+                const calTitle = cols[0] ? cols[0].trim() : '';
+                const calUrl = cols[1] ? cols[1].trim() : '';
+
+                if (calTitle && calUrl) {
+                    count++;
+                    const btn = document.createElement('button');
+                    btn.classList.add('calendar-choice-btn');
+                    btn.textContent = calTitle;
+                    const calId = `cal_${i}_${calTitle.replace(/[^a-zA-Z0-9]/g, '').toLowerCase()}`;
+                    btn.onclick = () => selectCalendar(calUrl, calId);
+                    calendarListDiv.appendChild(btn);
+                }
+            }
+
+            if (count === 0) {
+                calendarListDiv.innerHTML = '<p>Nessun calendario trovato nel foglio Indice.</p>';
+            }
+        })
+        .catch(err => {
+            console.error("Errore caricamento indice:", err);
+            calendarListDiv.innerHTML = '<p>Errore nel caricamento dell\'elenco calendari. Verifica la pubblicazione del foglio Indice.</p>';
+        });
+}
+
+function selectCalendar(url, calId) {
+    CURRENT_DATA_URL = url;
+    CURRENT_CALENDAR_ID = calId;
+    selectorScreen.style.display = 'none';
+    mainCalendarView.style.display = 'block';
+    loadCalendar();
+}
+
+function showMenu() {
+    mainCalendarView.style.display = 'none';
+    selectorScreen.style.display = 'block';
+    adventData = [];
+}
+
+// ------------------------------------------------------------------
+// GESTIONE TENTATIVI E QUIZ (SEPARATI PER OGNI CALENDARIO)
 // ------------------------------------------------------------------
 
 function getAttempts(day) {
-    const attempts = localStorage.getItem(`advent_attempts_${day}`);
+    const attempts = localStorage.getItem(`${CURRENT_CALENDAR_ID}_attempts_${day}`);
     return parseInt(attempts, 10) || 0;
 }
 
 function setAttempts(day, count) {
-    localStorage.setItem(`advent_attempts_${day}`, count);
+    localStorage.setItem(`${CURRENT_CALENDAR_ID}_attempts_${day}`, count);
 }
 
 function generateRadioOption(label, text) {
@@ -111,7 +175,7 @@ function openQuizModal(day) {
     if (!currentDayData) return;
 
     document.getElementById('modal-title').textContent = `Giorno ${day}`;
-    const savedState = localStorage.getItem(`advent_day_${day}`);
+    const savedState = localStorage.getItem(`${CURRENT_CALENDAR_ID}_day_${day}`);
     const attempts = getAttempts(day);
     
     if (savedState === 'correct') {
@@ -188,7 +252,7 @@ function checkAnswerModal(type) {
     
     if (normalizedUserAnswer === normalizedCorrectAnswer) {
         feedbackArea.innerHTML = `<div class="feedback-modal-correct">Risposta Esatta! 🎉</div>`;
-        localStorage.setItem(`advent_day_${day}`, 'correct');
+        localStorage.setItem(`${CURRENT_CALENDAR_ID}_day_${day}`, 'correct');
         
         quizContainer.innerHTML = `
             <div class="feedback-modal-correct">Risposta Esatta! Il tuo premio:</div>
@@ -233,13 +297,13 @@ function checkAnswerModal(type) {
 // ------------------------------------------------------------------
 
 function loadCalendar() {
-    if (!DATA_URL || DATA_URL === 'URL_NON_DEFINITO') {
-        calendarDiv.innerHTML = '<p style="color: red;">ERRORE: Devi definire DATA_URL in script.js.</p>';
+    if (!CURRENT_DATA_URL) {
+        calendarDiv.innerHTML = '<p style="color: red;">ERRORE: Nessun calendario selezionato.</p>';
         return;
     }
     
     calendarDiv.innerHTML = 'Caricamento del calendario...';
-    fetch(DATA_URL)
+    fetch(CURRENT_DATA_URL)
         .then(r => r.text())
         .then(csvData => {
             const rows = csvData.trim().split(/\r?\n/);
@@ -291,7 +355,7 @@ function loadCalendar() {
                 // const isAvailable = IS_ADVENT_MONTH && currentMonth === 12 && i <= currentDayOfMonth;
                 const isAvailable = true;
                 
-                const isSavedCorrect = localStorage.getItem(`advent_day_${i}`) === 'correct';
+                const isSavedCorrect = localStorage.getItem(`${CURRENT_CALENDAR_ID}_day_${i}`) === 'correct';
                 const isLocked = getAttempts(i) >= MAX_ATTEMPTS; 
                 
                 if (!isAvailable) {
@@ -323,4 +387,5 @@ function loadCalendar() {
         });
 }
 
-loadCalendar();
+// Avvia caricando l'elenco dei calendari disponibili
+loadMasterIndex();

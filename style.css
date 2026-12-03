@@ -527,4 +527,21 @@ html, body {
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
     }
+    /* COPYRIGHT */
+.copyright-selector {
+    margin-top: 25px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 215, 0, 0.35);
+    font-size: 0.85em;
+    color: rgba(255, 255, 255, 0.8);
+    letter-spacing: 0.5px;
+}
+
+.copyright-footer {
+    text-align: center;
+    margin: 5px auto 20px auto;
+    font-size: 0.85em;
+    color: #555;
+    font-weight: bold;
+}
 }

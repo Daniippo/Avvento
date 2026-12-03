@@ -1,3 +1,4 @@
+
 /* REGOLE UNIVERSALI PER LAYOUT E MOBILE */
 *,
 *::before,
@@ -121,6 +122,20 @@ html, body {
 
 .nav-button.reset-btn:hover {
     background-color: var(--c-rosso-vivo);
+}
+
+.nav-button.summary-btn {
+    background-color: #1565c0;
+    animation: pulseGlow 1.8s infinite alternate;
+}
+
+.nav-button.summary-btn:hover {
+    background-color: #0d47a1;
+}
+
+@keyframes pulseGlow {
+    from { box-shadow: 0 0 4px rgba(255, 215, 0, 0.4); }
+    to { box-shadow: 0 0 14px rgba(255, 215, 0, 0.95); }
 }
 
 /* ------------------------------------- */
@@ -303,11 +318,27 @@ html, body {
     cursor: pointer;
     font-weight: bold;
     transition: background-color 0.2s;
-    font-size: 1.1em;
+    font-size: 1.05em;
 }
 
 .modal-button:hover {
     background-color: #c62828;
+}
+
+.print-button {
+    background-color: var(--c-sfondo);
+    color: white;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 1em;
+    transition: background-color 0.2s;
+}
+
+.print-button:hover {
+    background-color: var(--c-risolto-sfondo);
 }
 
 .feedback-modal-correct {
@@ -329,6 +360,97 @@ html, body {
     border-radius: 5px;
 }
 
+/* ------------------------------------- */
+/* SEZIONE RIEPILOGO SOLUZIONI           */
+/* ------------------------------------- */
+.summary-container {
+    max-width: 900px;
+    width: 95%;
+    margin: 25px auto;
+    padding: 25px 20px;
+    background-color: white;
+    border: 3px solid var(--c-bordo-oro);
+    border-radius: 10px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+    color: #333;
+}
+
+.summary-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid var(--c-sfondo);
+    padding-bottom: 12px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.summary-header h2 {
+    color: var(--c-sfondo);
+    font-size: 1.5em;
+}
+
+.summary-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.summary-card {
+    border: 1px solid #ddd;
+    border-left: 6px solid var(--c-sfondo);
+    border-radius: 6px;
+    padding: 15px;
+    margin-bottom: 15px;
+    background-color: #fafafa;
+    overflow-x: auto;
+}
+
+.summary-card.status-correct {
+    border-left-color: var(--c-feedback-ok);
+}
+
+.summary-card.status-wrong {
+    border-left-color: var(--c-feedback-ko);
+}
+
+.summary-day-title {
+    font-weight: bold;
+    font-size: 1.15em;
+    color: var(--c-casella-chiusa);
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.summary-question {
+    font-weight: bold;
+    margin-bottom: 10px;
+    color: #222;
+    line-height: 1.5;
+}
+
+.summary-answer {
+    background-color: #e8f5e9;
+    color: #1b5e20;
+    padding: 8px 12px;
+    border-radius: 5px;
+    margin-bottom: 8px;
+    font-weight: bold;
+}
+
+.summary-explanation {
+    background-color: #fff8e1;
+    color: #4e342e;
+    padding: 8px 12px;
+    border-radius: 5px;
+    font-size: 0.95em;
+    line-height: 1.5;
+}
+
 /* FOOTER TIMESTAMP */
 #timestamp-footer {
     text-align: center;
@@ -348,5 +470,61 @@ html, body {
     }
     .advent-door {
         font-size: 1.5em;
+    }
+}
+
+/* ------------------------------------- */
+/* STAMPA / ESPORTAZIONE IN PDF          */
+/* ------------------------------------- */
+@media print {
+    body {
+        background-color: white !important;
+        color: black !important;
+    }
+
+    /* Nasconde tutto ciò che non serve sul PDF */
+    #calendar-selector-screen,
+    .top-nav-bar,
+    #advent-calendar,
+    #modal-overlay,
+    .summary-actions {
+        display: none !important;
+    }
+
+    #main-calendar-view {
+        display: block !important;
+    }
+
+    #calendar-header-title {
+        display: block !important;
+        color: #004d40 !important;
+        text-shadow: none !important;
+        font-size: 22pt !important;
+        margin-bottom: 15px !important;
+    }
+
+    .summary-container {
+        display: block !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    .summary-card {
+        page-break-inside: avoid;
+        break-inside: avoid;
+        border: 1px solid #bbb !important;
+        border-left: 5px solid #004d40 !important;
+        background-color: white !important;
+        margin-bottom: 12px !important;
+    }
+
+    .summary-answer,
+    .summary-explanation {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
     }
 }

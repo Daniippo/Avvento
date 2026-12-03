@@ -2,7 +2,6 @@
 // *** INCOLLA QUI IL LINK CSV DELLA NUOVA PAGINA "INDICE"       ***
 // *****************************************************************
 const MASTER_INDEX_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRV5gjdpcicLSJUMk--Q9WBphpBA78XR4d3DOmqTuOM0s3lol7A-wXDpn3GkKnW6VBvsiDF8Of761nn/pub?gid=680623916&single=true&output=csv';
-
 let CURRENT_DATA_URL = '';
 let CURRENT_CALENDAR_ID = '';
 
@@ -32,6 +31,8 @@ const calendarDiv = document.getElementById('advent-calendar');
 const modalOverlay = document.getElementById('modal-overlay');
 const quizContainer = document.getElementById('quiz-container');
 const headerTitleEl = document.getElementById('calendar-header-title');
+const summaryBtn = document.getElementById('summary-btn');
+const summarySection = document.getElementById('summary-section');
 
 const today = new Date();
 const currentDayOfMonth = today.getDate();
@@ -131,12 +132,16 @@ function loadMasterIndex() {
 function selectCalendar(url, calId) {
     CURRENT_DATA_URL = url;
     CURRENT_CALENDAR_ID = calId;
+    if (summarySection) summarySection.style.display = 'none';
+    if (summaryBtn) summaryBtn.style.display = 'none';
     selectorScreen.style.display = 'none';
     mainCalendarView.style.display = 'block';
     loadCalendar();
 }
 
 function showMenu() {
+    if (summarySection) summarySection.style.display = 'none';
+    if (summaryBtn) summaryBtn.style.display = 'none';
     mainCalendarView.style.display = 'none';
     selectorScreen.style.display = 'block';
     adventData = [];
@@ -160,8 +165,126 @@ function resetCurrentCalendar() {
         keysToRemove.forEach(key => {
             localStorage.removeItem(key);
         });
+
+        if (summarySection) summarySection.style.display = 'none';
+        if (summaryBtn) summaryBtn.style.display = 'none';
         
         loadCalendar();
+    }
+}
+
+// ------------------------------------------------------------------
+// CONTROLLO COMPLETAMENTO CALENDARIO E RIEPILOGO PDF
+// ------------------------------------------------------------------
+
+function checkCalendarCompletion() {
+    if (!summaryBtn || !adventData || adventData.length === 0) {
+        if (summaryBtn) summaryBtn.style.display = 'none';
+        return;
+    }
+
+    // Verifica se ogni giorno presente nel foglio è stato indovinato o ha esaurito i tentativi
+    const allCompleted = adventData.every(item => {
+        const isCorrect = localStorage.getItem(`${CURRENT_CALENDAR_ID}_day_${item.day}`) === 'correct';
+        const isLocked = getAttempts(item.day) >= MAX_ATTEMPTS;
+        return isCorrect || isLocked;
+    });
+
+    if (allCompleted) {
+        summaryBtn.style.display = 'inline-block';
+    } else {
+        summaryBtn.style.display = 'none';
+        if (summarySection) summarySection.style.display = 'none';
+    }
+}
+
+function toggleSummary() {
+    if (!summarySection) return;
+
+    if (summarySection.style.display === 'block') {
+        summarySection.style.display = 'none';
+        return;
+    }
+
+    if (!adventData || adventData.length === 0) return;
+
+    const sortedData = [...adventData].sort((a, b) => a.day - b.day);
+
+    // Calcola punteggio totale
+    let correctCount = 0;
+    sortedData.forEach(item => {
+        if (localStorage.getItem(`${CURRENT_CALENDAR_ID}_day_${item.day}`) === 'correct') {
+            correctCount++;
+        }
+    });
+
+    let html = `
+        <div class="summary-header">
+            <h2>📋 Riepilogo Soluzioni (${correctCount}/${sortedData.length} corrette)</h2>
+            <div class="summary-actions">
+                <button class="print-button" onclick="printSummaryPDF()">🖨️ Stampa / Salva PDF</button>
+                <button class="modal-button" onclick="toggleSummary()">Chiudi</button>
+            </div>
+        </div>
+    `;
+
+    sortedData.forEach(item => {
+        const savedState = localStorage.getItem(`${CURRENT_CALENDAR_ID}_day_${item.day}`);
+        const statusBadge = savedState === 'correct' ? '✅ Risposta esatta' : '❌ Risposta errata';
+        const statusClass = savedState === 'correct' ? 'status-correct' : 'status-wrong';
+
+        // Ricava il testo esteso dell'opzione se è una domanda a scelta multipla (A-E)
+        const ansUpper = item.correctAnswer.trim().toUpperCase();
+        const optionsMap = {
+            'A': item.optionA,
+            'B': item.optionB,
+            'C': item.optionC,
+            'D': item.optionD,
+            'E': item.optionE
+        };
+
+        let displayAnswer = '';
+        if (optionsMap[ansUpper]) {
+            displayAnswer = `${ansUpper}. ${optionsMap[ansUpper]}`;
+        } else {
+            displayAnswer = item.correctAnswer;
+        }
+
+        // Usa la colonna L (spiegazione) se presente, altrimenti usa la colonna K (rispostaOk) se diversa dalla semplice lettera
+        let explanationText = item.spiegazione;
+        if (!explanationText && item.rispostaOk && item.rispostaOk !== 'Risposta non specificata.' && item.rispostaOk.trim().toLowerCase() !== item.correctAnswer.trim().toLowerCase()) {
+            explanationText = item.rispostaOk;
+        }
+
+        html += `
+            <div class="summary-card ${statusClass}">
+                <div class="summary-day-title">
+                    <span>Giorno ${item.day}</span>
+                    <span>${statusBadge}</span>
+                </div>
+                <div class="summary-question">${item.question}</div>
+                <div class="summary-answer">✔️ Risposta corretta: ${displayAnswer}</div>
+                ${explanationText ? `<div class="summary-explanation">💡 <strong>Spiegazione:</strong> ${explanationText}</div>` : ''}
+            </div>
+        `;
+    });
+
+    summarySection.innerHTML = html;
+    summarySection.style.display = 'block';
+    summarySection.scrollIntoView({ behavior: 'smooth' });
+
+    if (window.MathJax) {
+        MathJax.typesetPromise([summarySection]);
+    }
+}
+
+function printSummaryPDF() {
+    if (window.MathJax) {
+        MathJax.typesetPromise([summarySection]).then(() => {
+            window.print();
+        });
+    } else {
+        window.print();
     }
 }
 
@@ -223,7 +346,7 @@ function openQuizModal(day) {
         if (isMultipleChoice) {
             quizContainer.innerHTML = `
                 <p class="modal-question-text">${currentDayData.question}</p>
-                <div style="text-align: left; width: 80%; max-width: 400px; margin: 15px auto;">
+                <div style="text-align: left; width: 85%; max-width: 480px; margin: 15px auto;">
                     ${generateRadioOption('A', currentDayData.optionA)}
                     ${generateRadioOption('B', currentDayData.optionB)}
                     ${generateRadioOption('C', currentDayData.optionC)}
@@ -291,6 +414,8 @@ function checkAnswerModal(type) {
             doorElement.innerHTML = content; 
             doorElement.addEventListener('click', () => openQuizModal(day));
         }
+
+        checkCalendarCompletion();
     } else {
         let attempts = getAttempts(day);
         attempts++;
@@ -307,6 +432,7 @@ function checkAnswerModal(type) {
                                      `<span class="error-text">${currentDayData.errorUrl || '❌'}</span>`;
                 doorElement.innerHTML = errorContent; 
             }
+            checkCalendarCompletion();
             closeModal(); 
             openQuizModal(day); 
         } else {
@@ -360,7 +486,8 @@ function loadCalendar() {
                         optionE: values[7] || '',
                         imageUrl: formatImageUrl(values[8]),
                         errorUrl: formatImageUrl(values[9]) || '❌',
-                        rispostaOk: values[10] || 'Risposta non specificata.'
+                        rispostaOk: values[10] || 'Risposta non specificata.',
+                        spiegazione: values[11] || ''
                     });
                 }
             }
@@ -403,6 +530,9 @@ function loadCalendar() {
                 
                 calendarDiv.appendChild(door);
             }
+
+            // Controlla se tutte le caselle sono state completate per mostrare il tasto Riepilogo
+            checkCalendarCompletion();
         })
         .catch(error => {
             console.error("Errore nel caricamento del CSV:", error);

@@ -450,7 +450,15 @@ html, body {
     font-size: 0.95em;
     line-height: 1.5;
 }
-
+.summary-theory {
+    background-color: #e3f2fd;
+    color: #0d47a1;
+    padding: 8px 12px;
+    border-radius: 5px;
+    margin-bottom: 8px;
+    font-size: 0.95em;
+    line-height: 1.5;
+}
 /* FOOTER TIMESTAMP */
 #timestamp-footer {
     text-align: center;
@@ -523,6 +531,7 @@ html, body {
     }
 
     .summary-answer,
+    .summary-theory,
     .summary-explanation {
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;

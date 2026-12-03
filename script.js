@@ -489,7 +489,8 @@ function loadCalendar() {
                         imageUrl: formatImageUrl(values[8]),
                         errorUrl: formatImageUrl(values[9]) || '❌',
                         rispostaOk: values[10] || 'Risposta non specificata.',
-                        spiegazione: values[11] || ''
+                        teoria: values[11] || '',       // Colonna L (12ª colonna)
+                        rispCorr: values[12] || ''      // Colonna M (13ª colonna)
                     });
                 }
             }

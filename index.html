@@ -13,7 +13,7 @@
     <!-- Foglio di stile -->
     <link rel="stylesheet" href="style.css">
 
-<!-- Configurazione MathJax con andata a capo automatica -->
+    <!-- Configurazione MathJax con andata a capo automatica -->
     <script>
     window.MathJax = {
         tex: {
@@ -53,6 +53,7 @@
     <div id="main-calendar-view" style="display: none;">
         <div class="top-nav-bar">
             <button id="back-to-menu-btn" class="nav-button" onclick="showMenu()">← Cambia Calendario</button>
+            <button id="summary-btn" class="nav-button summary-btn" onclick="toggleSummary()" style="display: none;">📋 Riepilogo Soluzioni</button>
             <button id="reset-current-btn" class="nav-button reset-btn" onclick="resetCurrentCalendar()">🔄 Ricomincia Calendario</button>
         </div>
 
@@ -63,6 +64,9 @@
         <div id="advent-calendar" class="advent-container">
             Caricamento del calendario...
         </div>
+
+        <!-- Contenitore Riepilogo Risposte (appare solo a calendario completato cliccando il pulsante) -->
+        <div id="summary-section" class="summary-container" style="display: none;"></div>
 
         <!-- Footer con data e ora -->
         <div id="timestamp-footer"></div>

@@ -183,8 +183,10 @@ function checkCalendarCompletion() {
         return;
     }
 
-    // Verifica se ogni giorno presente nel foglio è stato indovinato o ha esaurito i tentativi
-    const allCompleted = adventData.every(item => {
+    // Considera solo i giorni da 1 a 24 che hanno effettivamente una domanda
+    const validDays = adventData.filter(item => item.day >= 1 && item.day <= 24 && item.question.trim() !== '');
+
+    const allCompleted = validDays.length > 0 && validDays.every(item => {
         const isCorrect = localStorage.getItem(`${CURRENT_CALENDAR_ID}_day_${item.day}`) === 'correct';
         const isLocked = getAttempts(item.day) >= MAX_ATTEMPTS;
         return isCorrect || isLocked;
@@ -473,10 +475,10 @@ function loadCalendar() {
             for (let i = 1; i < rows.length; i++) {
                 if (!rows[i].trim()) continue;
                 const values = parseCSVRow(rows[i]);
-                
-                if (values.length >= 9) {
+                 const dayNum = parseInt(values[0], 10);
+                if (values.length >= 9 && !isNaN(dayNum) && dayNum >= 1 && dayNum <= 24) {
                     adventData.push({
-                        day: parseInt(values[0], 10),
+                        day: dayNum,
                         question: values[1] || '',
                         correctAnswer: values[2] || '',
                         optionA: values[3] || '',

@@ -13,15 +13,26 @@
     <!-- Foglio di stile -->
     <link rel="stylesheet" href="style.css">
 
-<!-- Configurazione MathJax per formule matematiche -->
+<!-- Configurazione MathJax con andata a capo automatica -->
     <script>
     window.MathJax = {
         tex: {
             inlineMath: [['$', '$'], ['\\(', '\\)']],
             displayMath: [['$$', '$$'], ['\\[', '\\]']] 
         },
+        chtml: {
+            displayAlign: 'center',
+            linebreaks: {
+                automatic: true,
+                width: 'container'
+            }
+        },
         svg: {
-            fontCache: 'global'
+            fontCache: 'global',
+            linebreaks: {
+                automatic: true,
+                width: 'container'
+            }
         }
     };
     </script>

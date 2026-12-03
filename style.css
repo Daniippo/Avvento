@@ -245,12 +245,12 @@ html, body {
 
 #modal-content {
     background-color: white;
-    padding: 30px;
+    padding: 30px 25px;
     border-radius: 10px;
     box-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
     text-align: center;
-    max-width: 600px;
-    width: 90%;
+    max-width: 720px;
+    width: 92%;
     color: #333;
     position: relative;
     font-size: 1.1em;
@@ -268,10 +268,20 @@ html, body {
 }
 
 .modal-question-text {
-    font-size: 1.4em;
+    font-size: clamp(1.05em, 2.5vw, 1.3em);
     font-weight: bold;
     margin-bottom: 20px;
-    color: var(--c-sfondo); 
+    color: var(--c-sfondo);
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-bottom: 5px;
+}
+
+#quiz-container label {
+    max-width: 100%;
+    overflow-x: auto;
+    word-wrap: break-word;
 }
 
 .modal-input {

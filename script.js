@@ -252,12 +252,6 @@ function toggleSummary() {
             displayAnswer = item.correctAnswer;
         }
 
-        // Usa la colonna L (spiegazione) se presente, altrimenti usa la colonna K (rispostaOk) se diversa dalla semplice lettera
-        let explanationText = item.spiegazione;
-        if (!explanationText && item.rispostaOk && item.rispostaOk !== 'Risposta non specificata.' && item.rispostaOk.trim().toLowerCase() !== item.correctAnswer.trim().toLowerCase()) {
-            explanationText = item.rispostaOk;
-        }
-
         html += `
             <div class="summary-card ${statusClass}">
                 <div class="summary-day-title">
@@ -266,7 +260,8 @@ function toggleSummary() {
                 </div>
                 <div class="summary-question">${item.question}</div>
                 <div class="summary-answer">✔️ Risposta corretta: ${displayAnswer}</div>
-                ${explanationText ? `<div class="summary-explanation">💡 <strong>Spiegazione:</strong> ${explanationText}</div>` : ''}
+                ${item.teoria ? `<div class="summary-theory">📚 <strong>Teoria:</strong> ${item.teoria}</div>` : ''}
+                ${item.rispCorr ? `<div class="summary-explanation">💡 <strong>Spiegazione:</strong> ${item.rispCorr}</div>` : ''}
             </div>
         `;
     });
